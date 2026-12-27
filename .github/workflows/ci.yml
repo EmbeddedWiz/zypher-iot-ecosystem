@@ -1,0 +1,75 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  host-tests:
+    name: Host tests (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Build and run host tests
+        run: bash tests/host/run_tests.sh
+
+  firmware:
+    name: Firmware build (ESP-IDF v5.5.4)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install provisioning tool dependencies
+        run: python -m pip install --disable-pip-version-check cryptography pytz
+      - name: Create temporary Wi-Fi credentials
+        run: cp common/include/wifi_credentials.hpp.template common/include/wifi_credentials.hpp
+      - name: Generate temporary test keys
+        run: |
+          python tools/tls/gen_pki.py
+          python tools/tls/gen_esp_assets.py
+      - name: Build firmware
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE:/workspace" \
+            -w /workspace/FreeRTOS \
+            espressif/idf:v5.5.4 \
+            bash -lc 'set -e; . /opt/esp/idf/export.sh; idf.py -B build_tls_ble -D IDF_TARGET=esp32s3 -D SDKCONFIG=build_tls_ble/sdkconfig -D SDKCONFIG_DEFAULTS="sdkconfig.defaults;sdkconfig.defaults.tls;sdkconfig.defaults.ble" build'
+
+  android:
+    name: Android build and unit tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platforms;android-35 build-tools;35.0.0 build-tools;36.0.0'
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - name: Install provisioning tool dependencies
+        run: python -m pip install --disable-pip-version-check cryptography pytz
+      - name: Generate temporary test keys
+        run: python tools/tls/gen_pki.py
+      - name: Build and run Android unit tests
+        working-directory: Android_Ctrl
+        run: sh ./gradlew --no-daemon --stacktrace :app:testDebugUnitTest :app:assembleDebug

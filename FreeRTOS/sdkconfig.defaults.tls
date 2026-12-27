@@ -1,0 +1,20 @@
+# Secure profile: TLS 1.3 over TCP (DTLS is not implemented).
+# Requires generated assets:
+#   python tools/tls/gen_pki.py
+#   python tools/tls/gen_esp_assets.py
+CONFIG_ZYPHER_ENABLE_TLS=y
+CONFIG_ZYPHER_TLS_TCP=y
+CONFIG_ZYPHER_OTA_ENABLE=y
+CONFIG_ZYPHER_ALLOW_PLAIN=y
+# CONFIG_ZYPHER_REQUIRE_SECURE is not set
+CONFIG_ZYPHER_SECURE_PORT=8443
+
+# mbedTLS transport capabilities
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_2=y
+CONFIG_MBEDTLS_SSL_PROTO_TLS1_3=y
+CONFIG_MBEDTLS_HKDF_C=y
+CONFIG_MBEDTLS_SSL_IN_CONTENT_LEN=4096
+CONFIG_MBEDTLS_SSL_OUT_CONTENT_LEN=4096
+# No mTLS: the master authenticates with OTP. But ESP-IDF mbedTLS only
+# offers TLS 1.3 when the peer certificate is kept, so we keep it.
+CONFIG_MBEDTLS_SSL_KEEP_PEER_CERTIFICATE=y

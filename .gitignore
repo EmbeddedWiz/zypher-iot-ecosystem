@@ -1,0 +1,51 @@
+# Wi-Fi Credentials (Security)
+common/include/wifi_credentials.hpp
+
+# ESP32 Build folders and local config
+FreeRTOS/build/
+FreeRTOS/build*/
+FreeRTOS/managed_components/
+FreeRTOS/sdkconfig
+Zephyr/build/
+Zephyr/build*/
+
+# Android Build folders
+Android_Ctrl/.gradle/
+Android_Ctrl/app/build/
+Android_Ctrl/build/
+Android_Ctrl/local.properties
+Android_Ctrl/keystore.properties
+Android_Ctrl/.idea/
+
+# TLS / OTA provisioning artifacts (private keys, certs, signed images)
+tools/tls/out/
+FreeRTOS/main/certs/zypher_certs_generated.cpp
+FreeRTOS/main/certs/zypher_certs_generated.hpp
+Android_Ctrl/app/src/main/res/raw/zypher_ca.pem
+Android_Ctrl/app/src/main/res/raw/zypher_master_dev.p8
+Android_Ctrl/app/src/main/res/raw/zypher_fw_pub.pem
+*.ota.json
+
+# Host test build output and fetched GoogleTest sources
+tests/host/out/
+
+# Editor settings
+.vscode/
+
+# OS files
+.DS_Store
+.idea
+Thumbs.db
+
+# Auto-incrementing firmware build counter
+FreeRTOS/build_number.txt
+
+# Local logs, backups and temporary scripts
+backups/
+*.log
+tmp_*.py
+__pycache__/
+*.pyc
+FreeRTOS/_*.txt
+_rawlog*.txt
+_ui*.png

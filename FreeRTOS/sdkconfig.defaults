@@ -1,0 +1,29 @@
+# Common defaults for both transport profiles.
+# A/B OTA table is needed even for the plain profile so a field unit can be
+# upgraded later without repartitioning.
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_LWIP_MAX_SOCKETS=12
+
+# The board carries a 16 MB flash; the A/B table needs more than the 2 MB default.
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_ESPTOOLPY_FLASHSIZE="16MB"
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+
+# Keep the footprint predictable on the 2 MB OTA slots.
+CONFIG_COMPILER_OPTIMIZATION_SIZE=y
+
+# Idle feedback on the RGB LED: blue flash without Wi-Fi, blue breathing
+# while waiting for a master. Set to n to keep the last CONTROL color only.
+CONFIG_ZYPHER_LED_IDLE_PATTERNS=y
+
+# OTA rollback: a new OTA image starts as PENDING_VERIFY and the bootloader
+# reverts to the previous image if it is not confirmed. Anti-rollback (eFuse
+# security version) stays disabled on purpose.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# CONFIG_BOOTLOADER_APP_ANTI_ROLLBACK is not set
+
+# A hang before the OTA image is confirmed must reset the chip so the
+# bootloader can roll back. Task watchdog timeout becomes a panic reboot.
+CONFIG_ESP_TASK_WDT_PANIC=y

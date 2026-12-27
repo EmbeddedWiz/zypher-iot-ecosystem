@@ -1,0 +1,6 @@
+# Plain legacy UDP profile: no mbedTLS listeners, no cert assets required.
+# Mirrors the pre-TLS firmware for regression testing.
+# CONFIG_ZYPHER_ENABLE_TLS is not set
+
+CONFIG_ZYPHER_ALLOW_PLAIN=y
+# CONFIG_ZYPHER_REQUIRE_SECURE is not set
